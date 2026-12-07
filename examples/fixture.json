@@ -1,0 +1,94 @@
+{
+  "worlds": [
+    {
+      "id": "fixture.alpha",
+      "dimensions": {
+        "2d": [
+          {
+            "id": "level",
+            "portals": [
+              "exit"
+            ]
+          }
+        ],
+        "3d": [
+          {
+            "id": "level",
+            "spawns": [
+              "arrival"
+            ],
+            "portals": [
+              "crossover"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture.beta",
+      "dimensions": {
+        "2.5d": [
+          {
+            "id": "entry",
+            "spawns": [
+              "arrival"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "assets": [
+    {
+      "id": "fixture.actor",
+      "variants": {
+        "2d": {
+          "kind": "sprite",
+          "ref": "fixture.actor.sprite"
+        },
+        "3d": {
+          "kind": "model",
+          "ref": "fixture.actor.model"
+        }
+      }
+    }
+  ],
+  "routes": [
+    {
+      "id": "dimension.shift",
+      "from": {
+        "world": "fixture.alpha",
+        "dimension": "2d",
+        "scene": "level",
+        "portal": "exit"
+      },
+      "to": {
+        "world": "fixture.alpha",
+        "dimension": "3d",
+        "scene": "level",
+        "spawn": "arrival"
+      },
+      "carry": [
+        "chapter"
+      ]
+    },
+    {
+      "id": "world.cross",
+      "from": {
+        "world": "fixture.alpha",
+        "dimension": "3d",
+        "scene": "level",
+        "portal": "crossover"
+      },
+      "to": {
+        "world": "fixture.beta",
+        "dimension": "2.5d",
+        "scene": "entry",
+        "spawn": "arrival"
+      },
+      "carry": [
+        "chapter"
+      ]
+    }
+  ]
+}

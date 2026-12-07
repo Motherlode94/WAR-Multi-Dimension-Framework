@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createFramework} from '../src/index.mjs';
+const config=JSON.parse(readFileSync(new URL('../examples/fixture.json',import.meta.url)));
+const fw=createFramework(config);
+test('logical asset resolves exact dimension without fallback',()=>{assert.equal(fw.resolveAsset('fixture.actor','3d').kind,'model');assert.equal(fw.resolveAsset('fixture.actor','2d').kind,'sprite');assert.throws(()=>fw.resolveAsset('fixture.actor','2.5d'),/Missing/);});
+test('same-world dimensional transition is pure and allowlisted',()=>{const state={location:config.routes[0].from,portable:{chapter:3,credits:999},inventory:['test']};const before=JSON.stringify(state);const plan=fw.planTransition('dimension.shift',state);assert.equal(plan.destination.dimension,'3d');assert.deepEqual(plan.portable,{chapter:3});assert.equal(JSON.stringify(state),before);assert.equal(plan.inventory,undefined);});
+test('cross-world route points to registered arrival',()=>{const plan=fw.planTransition('world.cross',{location:config.routes[1].from,portable:{chapter:4}});assert.equal(plan.destination.world,'fixture.beta');assert.equal(plan.destination.dimension,'2.5d');assert.equal(plan.destination.spawn,'arrival');});
+test('wrong portal, unknown route and invalid portable value rejected',()=>{assert.throws(()=>fw.planTransition('world.cross',{location:config.routes[0].from}),/mismatch/);assert.throws(()=>fw.planTransition('missing',{}),/Unknown route/);assert.throws(()=>fw.planTransition('dimension.shift',{location:config.routes[0].from,portable:{chapter:{bad:true}}}),/Invalid portable/);});
+test('configuration rejects duplicate, dangling endpoints, wrong asset kind',()=>{const duplicate=structuredClone(config);duplicate.worlds.push(duplicate.worlds[0]);assert.throws(()=>createFramework(duplicate),/Duplicate/);const dangling=structuredClone(config);dangling.routes[0].to.spawn='missing';assert.throws(()=>createFramework(dangling),/Unknown spawn/);const bad=structuredClone(config);bad.assets[0].variants['3d'].kind='sprite';assert.throws(()=>createFramework(bad),/Incompatible/);});
+test('public outputs do not mutate internal configuration',()=>{const r=fw.listRoutes();r[0].to.spawn='changed';r[0].carry.push('credits');const v=fw.resolveAsset('fixture.actor','3d');v.ref='changed';assert.equal(fw.listRoutes()[0].to.spawn,'arrival');assert.equal(fw.resolveAsset('fixture.actor','3d').ref,'fixture.actor.model');});
