@@ -40,3 +40,5 @@ Claude 2D/2.5D produit sprites et atlas; Claude 3D produit les modèles maîtres
 ## Limites
 
 Le noyau ne charge aucune scène, ne connecte aucun compte, ne valide aucune autorisation serveur et ne convertit pas un jeu automatiquement. Un plan de transition n'est pas une transaction ni une preuve d'autorisation. Les adaptateurs doivent valider la position réelle, les permissions et la sauvegarde avant exécution. Aucun crossover réel n'est activé.
+
+Les règles du dépôt sont dans `AGENTS.md`.
